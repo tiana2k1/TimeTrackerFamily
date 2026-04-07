@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>TimeTracker Family V1</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:Arial;margin:0;background:#f5f5f5;text-align:center}
+button{padding:10px 16px;margin:6px;font-size:16px;border:none;border-radius:8px;cursor:pointer}
+input{padding:6px;font-size:16px}
+.screen{display:none;padding:20px}
+.active{display:block}
+.kid{background:#c8a2ff}
+.teen{background:#8ec9ff}
+.adult{background:#a7e3a1}
+.general{background:#ffe066}
+#timer{font-size:36px;margin:15px}
+</style>
+</head>
+<body class="general">
+
+<div id="start" class="screen active">
+<h1>⏰ TimeTracker Family</h1>
+<h3>Who are you?</h3>
+<button onclick="chooseRole('kid')">🟣 Kid</button>
+<button onclick="chooseRole('teen')">🔵 Teen</button>
+<button onclick="chooseRole('adult')">🟢 Adult</button>
+</div>
+
+<div id="parentSetup" class="screen">
+<h2>👨‍👩‍👧 Parent Setup</h2>
+<p>Parent: create a verification code</p>
+<input id="parentCode" placeholder="Enter code">
+<br><br>
+<button onclick="saveParentCode()">Save Code</button>
+</div>
+
+<div id="verify" class="screen">
+<h2>🔒 Parent Verification</h2>
+<p>Ask a parent for the code</p>
+<input id="enterCode" placeholder="Enter code">
+<br><br>
+<button onclick="verifyCode()">Verify</button>
+</div>
+
+<div id="mascot" class="screen">
+<h2>Choose your mascot</h2>
+<button onclick="setMascot('🐶')">🐶 Dog</button>
+<button onclick="setMascot('🐱')">🐱 Cat</button>
+<button onclick="setMascot('🐧')">🐧 Penguin</button>
+<button onclick="setMascot('🐦')">🐦 Bird</button>
+</div>
+
+<div id="tracker" class="screen">
+<h2 id="mascotDisplay"></h2>
+
+<h3>Choose Activity</h3>
+<button onclick="setTask('Homework')">📚 Homework</button>
+<button onclick="setTask('Chores')">🧹 Chores</button>
+<button onclick="setTask('Reading')">📖 Reading</button>
+<button onclick="setTask('Study')">🎓 Study</button>
+<button onclick="setTask('Play')">🧸 Play</button>
+
+<h3 id="task">Task: none</h3>
+
+<input id="minutes" type="number" value="25"> minutes
+<br><br>
+<button onclick="startTimer()">Start Timer</button>
+
+<div id="timer">00:00</div>
+
+<h3>⭐ Points: <span id="points">0</span></h3>
+<h3>🔥 Streak: <span id="streak">0</span></h3>
+
+</div>
+
+<script>
+
+let role=""
+let mascot=""
+let task=""
+
+let points=parseInt(localStorage.getItem("points"))||0
+let streak=parseInt(localStorage.getItem("streak"))||0
+let lastDate=localStorage.getItem("date")
+
+function show(id){
+
+document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"))
+document.getElementById(id).classList.add("active")
+
+}
+
+function chooseRole(r){
+
+role=r
+
+if(r==="kid" || r==="teen"){
+
+if(!localStorage.getItem("parentCode")){
+show("parentSetup")
+}else{
+show("verify")
+}
+
+}else{
+show("tracker")
+}
+
+}
+
+function saveParentCode(){
+
+let code=document.getElementById("parentCode").value
+
+if(!code){
+alert("Enter a code")
+return
+}
+
+localStorage.setItem("parentCode",code)
+
+show("verify")
+
+}
+
+function verifyCode(){
+
+let code=document.getElementById("enterCode").value
+let saved=localStorage.getItem("parentCode")
+
+if(code===saved){
+show("mascot")
+}else{
+alert("Wrong code")
+}
+
+}
+
+function setMascot(m){
+
+mascot=m
+document.getElementById("mascotDisplay").textContent="Mascot: "+m
+
+show("tracker")
+
+}
+
+function setTask(t){
+
+task=t
+document.getElementById("task").textContent="Task: "+t
+
+}
+
+function startTimer(){
+
+if(!task){
+alert("Choose a task first")
+return
+}
+
+let m=parseInt(document.getElementById("minutes").value)||25
+let seconds=m*60
+
+let interval=setInterval(()=>{
+
+seconds--
+
+let min=Math.floor(seconds/60)
+let sec=seconds%60
+
+document.getElementById("timer").textContent=min+":"+String(sec).padStart(2,"0")
+
+if(seconds<=0){
+clearInterval(interval)
+finishTask()
+}
+
+},1000)
+
+}
+
+function finishTask(){
+
+points++
+localStorage.setItem("points",points)
+
+let today=new Date().toDateString()
+
+if(lastDate!==today){
+
+streak++
+localStorage.setItem("streak",streak)
+localStorage.setItem("date",today)
+
+}
+
+document.getElementById("points").textContent=points
+document.getElementById("streak").textContent=streak
+
+alert("Great job! Task finished!")
+
+}
+
+document.getElementById("points").textContent=points
+document.getElementById("streak").textContent=streak
+
+</script>
+
+</body>
+</html>
